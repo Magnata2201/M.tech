@@ -60,7 +60,7 @@
         .paid-check-area label { font-size: 8px; font-weight: bold; color: #bdc3c7; }
 
         /* --- Modais Responsivos --- */
-        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); display: none; align-items: center; justify-content: center; z-index: 2000; padding: 10px; }
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); display: none; align-items: center; justify-content: center; z-index: 2000; padding: 10px; box-sizing: border-box; }
         .modal-box { background: white; border-radius: 10px; width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
         .modal-header { background: var(--primary); color: white; padding: 15px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; }
         .modal-body { padding: 15px; }
@@ -71,7 +71,7 @@
         .btn-action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 15px; }
         .form-group { display: flex; flex-direction: column; margin-bottom: 10px; }
         .form-group label { font-size: 12px; margin-bottom: 5px; color: #666; font-weight: bold; }
-        .form-group input, .form-group textarea { padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-family: inherit; }
+        .form-group input, .form-group textarea { padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-family: inherit; box-sizing: border-box; width: 100%; }
 
         @media (min-width: 768px) {
             .form-grid { grid-template-columns: 1fr 1fr; }
@@ -82,7 +82,7 @@
 
         /* --- Tabelas Responsivas --- */
         .table-responsive { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-        .os-table { width: 100%; border-collapse: collapse; min-width: 400px; margin-top: 10px; }
+        .os-table { width: 100%; border-collapse: collapse; min-width: 100%; margin-top: 10px; } /* Removido min-width 400px para caber no celular */
         .os-table th { background: #f8f9fa; text-align: left; padding: 8px; border: 1px solid #eee; font-size: 11px; }
         .os-table td { padding: 8px; border: 1px solid #eee; font-size: 12px; vertical-align: middle; }
 
@@ -95,6 +95,10 @@
             .btn-menu { display: block; }
             .sidebar-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 900; }
             .sidebar-overlay.show { display: block; }
+            
+            /* Ajustes finos para a tabela de estoque no celular */
+            .os-table th, .os-table td { padding: 8px 4px; font-size: 11px; }
+            .estoque-input-qtd { width: 50px !important; padding: 4px !important; }
         }
 
         @media print {
@@ -138,10 +142,10 @@
     </main>
 
     <div class="modal-overlay" id="modal-generic"><div class="modal-box"><div class="modal-header"><h3 id="modal-title">Cadastro</h3><button onclick="closeModal()" style="background:none;border:none;color:white;font-size:24px;">&times;</button></div><div class="modal-body" id="modal-body-content"></div></div></div>
-    <div class="modal-overlay" id="modal-search"><div class="modal-box"><div class="modal-header"><h3>Selecionar</h3><button onclick="closeModal()" style="background:none;border:none;color:white;font-size:24px;">&times;</button></div><div style="padding:10px;"><input type="text" id="m-input" placeholder="Pesquisar..." style="width:100%; padding:10px; border:1px solid #ddd; border-radius:6px;"></div><div id="m-list" style="max-height:60vh; overflow-y:auto;"></div></div></div>
-    <div class="modal-overlay" id="modal-qty"><div class="modal-box"><div class="modal-header"><h3>Ajustar Item</h3><button onclick="closeModal()" style="background:none;border:none;color:white;font-size:24px;">&times;</button></div><div class="modal-body"><h4 id="q-nome-item" style="color:var(--primary); margin:0 0 15px 0"></h4><div class="form-group"><label>Quantidade</label><input type="number" id="q-val" value="1" min="1"></div><div class="form-group"><label>Preço Unitário (R$)</label><input type="number" id="p-val" step="0.01"></div><button onclick="confirmItem()" style="width:100%; background:var(--secondary); color:white; border:none; padding:15px; font-weight:bold; border-radius:4px; margin-top:10px;">ADICIONAR</button></div></div></div>
-    <div class="modal-overlay" id="modal-discount"><div class="modal-box"><div class="modal-header"><h3>Aplicar Desconto</h3><button onclick="closeModal()" style="background:none;border:none;color:white;font-size:24px;">&times;</button></div><div class="modal-body"><div class="form-group"><label>Valor (R$)</label><input type="number" id="d-val" step="0.01" value="0"></div><button onclick="applyDiscount()" style="width:100%; background:var(--primary); color:white; border:none; padding:15px; font-weight:bold; border-radius:4px;">APLICAR</button></div></div></div>
-    <div class="modal-overlay" id="modal-work"><div class="modal-box"><div class="modal-header"><h3>Trabalho Avulso</h3><button onclick="closeModal()" style="background:none;border:none;color:white;font-size:24px;">&times;</button></div><div class="modal-body"><div class="form-group"><label>Descrição</label><input type="text" id="w-desc"></div><div class="form-group"><label>Valor (R$)</label><input type="number" id="w-val" step="0.01"></div><button onclick="addManualWork()" style="width:100%; background:var(--secondary); color:white; border:none; padding:15px; font-weight:bold; border-radius:4px;">ADICIONAR</button></div></div></div>
+    <div class="modal-overlay" id="modal-search"><div class="modal-box"><div class="modal-header"><h3>Selecionar</h3><button onclick="closeModal()" style="background:none;border:none;color:white;font-size:24px;">&times;</button></div><div style="padding:10px;"><input type="text" id="m-input" placeholder="Pesquisar..." style="width:100%; padding:10px; border:1px solid #ddd; border-radius:6px; box-sizing: border-box;"></div><div id="m-list" style="max-height:60vh; overflow-y:auto;"></div></div></div>
+    <div class="modal-overlay" id="modal-qty"><div class="modal-box"><div class="modal-header"><h3>Ajustar Item</h3><button onclick="closeModal()" style="background:none;border:none;color:white;font-size:24px;">&times;</button></div><div class="modal-body"><h4 id="q-nome-item" style="color:var(--primary); margin:0 0 15px 0"></h4><div class="form-group"><label>Quantidade</label><input type="number" id="q-val" value="1" min="1"></div><div class="form-group"><label>Preço Unitário (R$)</label><input type="number" id="p-val" step="0.01"></div><button onclick="confirmItem()" style="width:100%; background:var(--secondary); color:white; border:none; padding:15px; font-weight:bold; border-radius:4px; margin-top:10px; cursor: pointer;">ADICIONAR</button></div></div></div>
+    <div class="modal-overlay" id="modal-discount"><div class="modal-box"><div class="modal-header"><h3>Aplicar Desconto</h3><button onclick="closeModal()" style="background:none;border:none;color:white;font-size:24px;">&times;</button></div><div class="modal-body"><div class="form-group"><label>Valor (R$)</label><input type="number" id="d-val" step="0.01" value="0"></div><button onclick="applyDiscount()" style="width:100%; background:var(--primary); color:white; border:none; padding:15px; font-weight:bold; border-radius:4px; cursor: pointer;">APLICAR</button></div></div></div>
+    <div class="modal-overlay" id="modal-work"><div class="modal-box"><div class="modal-header"><h3>Trabalho Avulso</h3><button onclick="closeModal()" style="background:none;border:none;color:white;font-size:24px;">&times;</button></div><div class="modal-body"><div class="form-group"><label>Descrição</label><input type="text" id="w-desc"></div><div class="form-group"><label>Valor (R$)</label><input type="number" id="w-val" step="0.01"></div><button onclick="addManualWork()" style="width:100%; background:var(--secondary); color:white; border:none; padding:15px; font-weight:bold; border-radius:4px; cursor: pointer;">ADICIONAR</button></div></div></div>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
@@ -188,12 +192,12 @@
                         card.innerHTML = `<div class="os-badge">${data.numero}</div><div class="os-details"><b>${data.cliente}</b><span>${data.dataSimples} - R$ ${data.total.toFixed(2)}</span></div><div class="paid-check-area" onclick="event.stopPropagation()"><input type="checkbox" ${isPaid?'checked':''} onchange="window.togglePaidStatus('${d.id}',this.checked)"><label>${isPaid?'PAGO':'PENDENTE'}</label></div>`;
                     } else if(name === 'Usuários') {
                         const uDisp = data.username || data.nome || "Admin";
-                        card.innerHTML = `<div class="os-details"><b><i class="fa-solid fa-user"></i> ${uDisp}</b></div><div style="display:flex;gap:15px"><i class="fa-solid fa-pen" style="color:orange" onclick="window.editUserModal('${d.id}','${uDisp}')"></i><i class="fa-solid fa-trash" style="color:red" onclick="deleteDocGeneric('usuarios','${d.id}')"></i></div>`;
+                        card.innerHTML = `<div class="os-details"><b><i class="fa-solid fa-user"></i> ${uDisp}</b></div><div style="display:flex;gap:15px"><i class="fa-solid fa-pen" style="color:orange; cursor:pointer;" onclick="window.editUserModal('${d.id}','${uDisp}')"></i><i class="fa-solid fa-trash" style="color:red; cursor:pointer;" onclick="deleteDocGeneric('usuarios','${d.id}')"></i></div>`;
                     } else if (name === 'Estoque') {
                         card.onclick = () => window.viewEstoque(d.id);
-                        card.innerHTML = `<div class="os-badge" style="background:var(--secondary)"><i class="fa-solid fa-calendar"></i></div><div class="os-details"><b>Controle de Estoque</b><span>Data: ${data.dataSimples} | Total de Itens: ${data.itens.length}</span></div><div style="display:flex;gap:15px"><i class="fa-solid fa-trash" style="color:red" onclick="event.stopPropagation(); window.deleteDocGeneric('estoques','${d.id}')"></i></div>`;
+                        card.innerHTML = `<div class="os-badge" style="background:var(--secondary)"><i class="fa-solid fa-calendar"></i></div><div class="os-details"><b>Controle de Estoque</b><span>Data: ${data.dataSimples} | Total de Itens: ${data.itens.length}</span></div><div style="display:flex;gap:15px"><i class="fa-solid fa-trash" style="color:red; cursor:pointer;" onclick="event.stopPropagation(); window.deleteDocGeneric('estoques','${d.id}')"></i></div>`;
                     } else {
-                        card.innerHTML = `<div class="os-details"><b>${data.nome || data.descricao}</b></div><div style="display:flex;gap:15px"><i class="fa-solid fa-pen" style="color:orange" onclick="editGeneric('${paths[name]}','${d.id}')"></i><i class="fa-solid fa-trash" style="color:red" onclick="deleteDocGeneric('${paths[name]}','${d.id}')"></i></div>`;
+                        card.innerHTML = `<div class="os-details"><b>${data.nome || data.descricao}</b></div><div style="display:flex;gap:15px"><i class="fa-solid fa-pen" style="color:orange; cursor:pointer;" onclick="editGeneric('${paths[name]}','${d.id}')"></i><i class="fa-solid fa-trash" style="color:red; cursor:pointer;" onclick="deleteDocGeneric('${paths[name]}','${d.id}')"></i></div>`;
                     }
                     content.appendChild(card);
                 });
@@ -225,7 +229,7 @@
 
         function updateDraftUI() {
             const container = document.getElementById('draft-list'); container.innerHTML = ""; let sum = 0;
-            osDraft.itens.forEach((i, idx) => { sum += i.sub; container.innerHTML += `<tr><td>${i.nome}</td><td>${i.qty}</td><td>${i.sub.toFixed(2)}</td><td><i class="fa-solid fa-trash" style="color:red; cursor:pointer;" onclick="removeItem(${idx})"></i></td></tr>`; });
+            osDraft.itens.forEach((i, idx) => { sum += i.sub; container.innerHTML += `<tr><td>${i.nome}</td><td>${i.qty}</td><td>${i.sub.toFixed(2)}</td><td><i class="fa-solid fa-trash" style="color:red; cursor:pointer; padding:5px;" onclick="removeItem(${idx})"></i></td></tr>`; });
             osDraft.total = sum - osDraft.desconto; document.getElementById('txt-total').innerText = osDraft.total.toFixed(2);
             if(osDraft.desconto > 0) { document.getElementById('d-line').style.display = 'block'; document.getElementById('txt-d').innerText = osDraft.desconto.toFixed(2); } else document.getElementById('d-line').style.display = 'none';
         }
@@ -267,7 +271,7 @@
 
         window.saveOS = async () => { if(!osDraft.cliente) return alert("Selecione o cliente!"); const snap = await getDocs(collection(db, "ordens_servicos")), num = (snap.size + 1).toString().padStart(4, '0'); await addDoc(collection(db, "ordens_servicos"), { ...osDraft, numero: num, dataSimples: new Date().toLocaleDateString('pt-BR'), criadoEm: new Date(), pago: false }); setPage('Ordens de Serviços'); };
 
-        // --- MÓDULO ESTOQUE 100% INDEPENDENTE ---
+        // --- MÓDULO ESTOQUE 100% RESPONSIVO ---
         window.startNewEstoque = () => {
             estoqueDraft = { itens: [], dataSimples: new Date().toLocaleDateString('pt-BR') };
             window.renderEstoqueBuilder();
@@ -283,15 +287,17 @@
                     </div>
                     
                     <div style="display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap; align-items:flex-end;">
-                        <div class="form-group" style="flex:1; min-width:200px; margin-bottom:0;">
+                        <div class="form-group" style="flex: 1 1 100%; margin-bottom:0;">
                             <label>Nome do Produto / Material</label>
                             <input type="text" id="est-nome" placeholder="Ex: Câmera Intelbras...">
                         </div>
-                        <div class="form-group" style="width:100px; margin-bottom:0;">
-                            <label>Quantidade</label>
-                            <input type="number" id="est-qtd" value="1" min="0">
+                        <div style="display:flex; gap:10px; width: 100%;">
+                            <div class="form-group" style="flex:1; margin-bottom:0;">
+                                <label>Quantidade</label>
+                                <input type="number" id="est-qtd" value="1" min="0">
+                            </div>
+                            <button onclick="window.addEstoqueManual()" style="flex:2; height: 41px; background:var(--primary); color:white; border:none; border-radius:4px; font-weight:bold; cursor:pointer; align-self: flex-end;">INCLUIR</button>
                         </div>
-                        <button onclick="window.addEstoqueManual()" style="height: 40px; padding:0 20px; background:var(--primary); color:white; border:none; border-radius:4px; font-weight:bold; cursor:pointer;">INCLUIR</button>
                     </div>
 
                     <div class="table-responsive">
@@ -299,7 +305,7 @@
                             <thead>
                                 <tr>
                                     <th>Produto Listado</th>
-                                    <th style="width:100px; text-align:center">Quantidade</th>
+                                    <th style="width:60px; text-align:center">Qtd.</th>
                                     <th style="width:40px; text-align:center">Excluir</th>
                                 </tr>
                             </thead>
@@ -334,11 +340,11 @@
                 container.innerHTML += `
                     <tr>
                         <td><b>${i.nome}</b></td>
-                        <td style="text-align:center">
-                            <input type="number" value="${i.qty}" onchange="window.updateEstoqueQty(${idx}, this.value)" style="width:70px; padding:6px; text-align:center; border:1px solid #ccc; border-radius:4px; font-weight:bold;">
+                        <td style="text-align:center; width: 60px;">
+                            <input class="estoque-input-qtd" type="number" value="${i.qty}" onchange="window.updateEstoqueQty(${idx}, this.value)" style="width:100%; max-width:60px; padding:6px; text-align:center; border:1px solid #ccc; border-radius:4px; font-weight:bold; box-sizing:border-box;">
                         </td>
-                        <td style="text-align:center">
-                            <i class="fa-solid fa-trash" style="color:red; cursor:pointer; padding:8px;" onclick="window.removeEstoqueItem(${idx})"></i>
+                        <td style="text-align:center; width: 40px;">
+                            <button onclick="window.removeEstoqueItem(${idx})" style="background:none; border:none; color:red; cursor:pointer; padding:5px; font-size:16px; display:flex; justify-content:center; align-items:center; width:100%;"><i class="fa-solid fa-trash"></i></button>
                         </td>
                     </tr>`; 
             });
